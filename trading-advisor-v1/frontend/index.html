@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Options Advisor · TradingView Edition</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="brandmark">A</div><div><strong>OPTIONS ADVISOR</strong><small>INDIA · TRADINGVIEW CHARTS</small></div></div>
+      <div class="top-right"><span class="status-dot"></span><span id="connection">Checking data mode…</span><button id="refresh" class="ghost">↻ Refresh</button></div>
+    </header>
+    <main>
+      <section class="hero">
+        <div><div class="eyebrow">MARKET INTELLIGENCE / V1.0</div><h1>Trade less.<br><span>Analyse better.</span></h1><p>A TradingView-powered chart workspace with a separate paper-risk and research lab. No broker connection or automatic execution.</p></div>
+        <div class="capital-card"><small>PAPER CAPITAL</small><strong>₹50,000</strong><div class="riskline"><span>Risk per trade</span><b>2% · ₹1,000 max</b></div></div>
+      </section>
+      <div class="notice" id="dataNotice">TradingView charts are display-only. Demo calculations below use synthetic sample data, not TradingView prices.</div>
+      <section class="section-head"><div><div class="eyebrow">01 / TRADINGVIEW</div><h2>Market charts</h2></div><span class="pill">EMBEDDED · DISPLAY ONLY</span></section>
+      <section class="tv-panel">
+        <div class="tv-toolbar">
+          <label for="tvSymbol">Instrument</label>
+          <select id="tvSymbol"><option value="NSE:NIFTY">NIFTY 50</option><option value="NSE:BANKNIFTY">NIFTY BANK</option></select>
+          <label for="tvInterval">Timeframe</label>
+          <select id="tvInterval"><option value="D">1D</option><option value="240">4H</option><option value="60">1H</option><option value="30">30m</option><option value="15">15m</option></select>
+          <span class="tv-note">Quotes and availability depend on TradingView/exchange permissions.</span>
+        </div>
+        <div id="tradingview_chart" class="tv-chart"></div>
+        <p class="tv-disclaimer">TradingView data is displayed inside its chart widget only. It is not extracted or used by the advisor, risk engine, or trade recommendations. Widget data may be delayed.</p>
+      </section>
+      <section class="section-head"><div><div class="eyebrow">02 / DEMO MARKET PULSE</div><h2>Underlying indices</h2></div><span class="muted" id="updated">—</span></section>
+      <section class="market-grid" id="markets"></section>
+      <section class="section-head"><div><div class="eyebrow">03 / EDUCATIONAL DEMO ENGINE</div><h2>Sample setup assessment</h2></div><span class="pill">RULE-BASED · V1</span></section>
+      <section class="signal-grid" id="signals"></section>
+      <section class="section-head"><div><div class="eyebrow">04 / RISK CONTROL</div><h2>Position risk calculator</h2></div></section>
+      <section class="risk-panel">
+        <div class="risk-inputs">
+          <label>Option entry premium (₹)<input id="entry" type="number" min="0.05" step="0.05" value="150"></label>
+          <label>Stop premium (₹)<input id="stop" type="number" min="0" step="0.05" value="125"></label>
+          <label>Lot size<input id="lot" type="number" min="1" step="1" value="25"></label>
+          <label>Estimated costs (₹)<input id="costs" type="number" min="0" step="1" value="80"></label>
+          <button id="calculate">Calculate risk</button>
+        </div>
+        <div class="risk-result" id="riskResult"><small>MAXIMUM PLANNED RISK</small><strong>₹1,000</strong><p>Enter a contract premium and stop to test whether one lot fits your risk budget.</p></div>
+      </section>
+      <footer><span>OPTIONS ADVISOR / TRADINGVIEW EDITION</span><span>Display-only charts · Synthetic demo signals · Not investment advice</span></footer>
+    </main>
+  </div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
