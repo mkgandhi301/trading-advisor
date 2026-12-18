@@ -48,8 +48,14 @@ export async function buildLiveAdvisor({underlying="NIFTY",style="both"}={}){
  const [quote,expiry]=await Promise.all([getGrowwQuote(underlying),getNearestExpiry(underlying)]);
  const tradeTime=Number(quote.last_trade_time||0),fresh=tradeTime>0&&Date.now()-tradeTime>=0&&Date.now()-tradeTime<180000;
  const signals=await Promise.all(jobs.map(async([label,interval,mins])=>assess(await getGrowwCandles(underlying,interval),label,mins)));
- const open=marketOpen(),chosen=signals.find(s=>s.ready&&s.action!=="WAIT");
- let contract=null,note="No qualifying directional setup.";
+ const open=marketOpen();
+ let chosen=null;
+ if(style==="both"){
+   const intraday=signals.find(s=>s.label==="intraday"),swing=signals.find(s=>s.label==="swing");
+   if(intraday?.ready&&swing?.ready&&intraday.action!=="WAIT"&&intraday.action===swing.action) chosen=intraday;
+   else signals.forEach(s=>{s.action="WAIT";s.reasons=[...(s.reasons||[]),"Intraday and swing directions are not both aligned; no combined entry signal."];});
+ } else chosen=signals.find(s=>s.ready&&s.action!=="WAIT");
+ let contract=null,note="No qualifying directional setup or timeframe confirmation.";
  if(chosen&&fresh&&open){contract=selectContract(await getGrowwOptionChain(underlying,expiry),chosen.action);note=contract?"Contract candidate filtered by delta, volume, OI and strike proximity. Verify lot size, spread and charges.":"No option passed the delta, volume and open-interest filters.";}
  return {mode:"GROWW_LIVE_DATA",underlying,style,capital:CAPITAL,riskPct:RISK_PCT,maxRiskINR:MAX_RISK,quote:{lastPrice:quote.last_price??null,lastTradeTime:tradeTime||null,fresh},expiry,marketOpen:open,status:!open?"WAIT_MARKET_CLOSED":!fresh?"WAIT_STALE_QUOTE":chosen&&!contract?"WAIT_NO_QUALIFYING_OPTION":chosen?"RESEARCH_SETUP":"WAIT_NO_SETUP",signals:signals.map(s=>({...s,action:!open||!fresh?"WAIT":s.action,gate:!open?"Market closed; new entries disabled.":!fresh?"Quote stale or unavailable.":"Live feed checked."})),optionContract:contract,optionContractNote:note,disclaimer:"Research signal only. Verify bid/ask spread, lot size, liquidity, charges and slippage. Paper-trade first. No orders are placed."};
 }
