@@ -30,10 +30,15 @@ export async function getGrowwQuote(underlying){
   return request("/live-data/quote?"+q);
 }
 export async function getNearestExpiry(underlying){
-  const now=new Date(),q=new URLSearchParams({exchange:"NSE",underlying_symbol:underlying,year:String(now.getFullYear()),month:String(now.getMonth()+1)});
-  const data=await request("/historical/expiries?"+q);
-  const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(now);
-  const expiry=(data.expiries||[]).filter(x=>x>=today).sort()[0];
+  const now=new Date(), today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(now);
+  const months=[new Date(now.getFullYear(),now.getMonth(),1),new Date(now.getFullYear(),now.getMonth()+1,1)];
+  const all=[];
+  for(const date of months){
+    const q=new URLSearchParams({exchange:"NSE",underlying_symbol:underlying,year:String(date.getFullYear()),month:String(date.getMonth()+1)});
+    const data=await request("/historical/expiries?"+q);
+    all.push(...(data.expiries||[]));
+  }
+  const expiry=all.filter(x=>x>=today).sort()[0];
   if(!expiry)throw new Error("No upcoming expiry returned by Groww.");
   return expiry;
 }
