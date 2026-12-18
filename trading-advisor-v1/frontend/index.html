@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Options Advisor · TradingView Edition</title>
   <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="https://widgets.tradingview-widget.com/w/en/tv-advanced-chart.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -19,31 +18,30 @@
         <div class="capital-card"><small>PAPER CAPITAL</small><strong>₹50,000</strong><div class="riskline"><span>Risk per trade</span><b>2% · ₹1,000 max</b></div></div>
       </section>
       <div class="notice" id="dataNotice">TradingView charts are display-only. Demo calculations below use synthetic sample data, not TradingView prices.</div>
-      <section class="section-head"><div><div class="eyebrow">01 / TRADINGVIEW</div><h2>Market charts</h2></div><span class="pill">EMBEDDED · DISPLAY ONLY</span></section>
+      <section class="section-head"><div><div class="eyebrow">01 / TRADINGVIEW</div><h2>Market charts</h2></div><span class="pill">TRADINGVIEW · LIVE CHART LINK</span></section>
       <section class="tv-panel">
-        <div class="tv-toolbar"><span class="tv-note">Use the chart toolbar to change instrument and timeframe. Quotes depend on TradingView/exchange permissions.</span></div>
-        <div id="tradingview_chart" class="tv-chart">
-          <div class="tradingview-widget-container" style="height:100%;width:100%">
-            <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
-            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
-            {
-              "autosize": true,
-              "symbol": "NSE:NIFTY",
-              "interval": "D",
-              "timezone": "Asia/Kolkata",
-              "theme": "dark",
-              "style": "1",
-              "locale": "en",
-              "allow_symbol_change": true,
-              "calendar": false,
-              "hide_top_toolbar": false,
-              "hide_legend": false,
-              "hide_side_toolbar": true,
-              "save_image": false,
-              "support_host": "https://www.tradingview.com"
-            }
-            </script>
-          </div>
+        <div class="tv-toolbar">
+          <label for="tvSymbol">Instrument</label>
+          <select id="tvSymbol">
+            <option value="NSE:NIFTY">NIFTY 50</option>
+            <option value="NSE:BANKNIFTY">NIFTY BANK</option>
+          </select>
+          <label for="tvInterval">Timeframe</label>
+          <select id="tvInterval">
+            <option value="1D">1D</option>
+            <option value="240">4H</option>
+            <option value="60">1H</option>
+            <option value="30">30m</option>
+            <option value="15">15m</option>
+          </select>
+          <a id="openTradingView" class="tv-open-button" href="https://www.tradingview.com/chart/?symbol=NSE%3ANIFTY" target="_blank" rel="noopener noreferrer">Open interactive chart ↗</a>
+        </div>
+        <div id="tradingview_chart" class="tv-launch-panel">
+          <div class="tv-launch-mark">TV</div>
+          <h3>Open your live TradingView chart</h3>
+          <p>The embedded widget is not loading in this browser environment. Open the full TradingView chart for live candles, indicators, drawing tools and timeframe controls.</p>
+          <a id="openTradingViewSecondary" href="https://www.tradingview.com/chart/?symbol=NSE%3ANIFTY" target="_blank" rel="noopener noreferrer">Launch NIFTY 50 chart ↗</a>
+          <small>Opens TradingView in a new tab. Market data and exchange permissions are controlled by TradingView.</small>
         </div>
         <p class="tv-disclaimer">TradingView data is displayed inside its chart widget only. It is not extracted or used by the advisor, risk engine, or trade recommendations. Widget data may be delayed.</p>
       </section>
