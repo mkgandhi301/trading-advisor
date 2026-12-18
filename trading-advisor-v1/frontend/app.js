@@ -9,30 +9,38 @@ function sparkline(candles) {
 function mountTradingViewChart() {
   const host = $("tradingview_chart");
   if (!host) return;
-  host.innerHTML = "";
-  const config = {
-    autosize: true,
+
+  // Use TradingView's documented iframe embed endpoint. The previous
+  // script-injection approach omitted the widget container markup expected
+  // by the external script, leaving the chart stuck on its loading spinner.
+  const params = new URLSearchParams({
     symbol: $("tvSymbol").value,
     interval: $("tvInterval").value,
     timezone: "Asia/Kolkata",
     theme: "dark",
     style: "1",
     locale: "en",
-    enable_publishing: false,
-    allow_symbol_change: true,
-    hide_top_toolbar: false,
-    hide_legend: false,
-    save_image: false,
-    calendar: false,
-    support_host: "https://www.tradingview.com",
-    studies: ["STD;EMA", "STD;RSI", "STD;MACD"]
-  };
-  const script = document.createElement("script");
-  script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  script.async = true;
-  script.type = "text/javascript";
-  script.textContent = JSON.stringify(config);
-  host.appendChild(script);
+    toolbarbg: "0b1421",
+    enable_publishing: "false",
+    hide_top_toolbar: "false",
+    hide_legend: "false",
+    saveimage: "0",
+    withdateranges: "1",
+    symboledit: "1",
+    hidesidetoolbar: "0",
+    hideideas: "1"
+  });
+
+  const frame = document.createElement("iframe");
+  frame.title = "TradingView market chart";
+  frame.src = `https://www.tradingview.com/widgetembed/?${params.toString()}`;
+  frame.style.width = "100%";
+  frame.style.height = "100%";
+  frame.style.border = "0";
+  frame.loading = "eager";
+  frame.referrerPolicy = "origin";
+  frame.allowFullscreen = true;
+  host.replaceChildren(frame);
 }
 
 function renderMarkets(data) {
