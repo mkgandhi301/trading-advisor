@@ -21,14 +21,30 @@
       <div class="notice" id="dataNotice">TradingView charts are display-only. Demo calculations below use synthetic sample data, not TradingView prices.</div>
       <section class="section-head"><div><div class="eyebrow">01 / TRADINGVIEW</div><h2>Market charts</h2></div><span class="pill">EMBEDDED · DISPLAY ONLY</span></section>
       <section class="tv-panel">
-        <div class="tv-toolbar">
-          <label for="tvSymbol">Instrument</label>
-          <select id="tvSymbol"><option value="NSE:NIFTY">NIFTY 50</option><option value="NSE:BANKNIFTY">NIFTY BANK</option></select>
-          <label for="tvInterval">Timeframe</label>
-          <select id="tvInterval"><option value="1D">1D</option><option value="4H">4H</option><option value="1H">1H</option><option value="30">30m</option><option value="15">15m</option></select>
-          <span class="tv-note">Quotes and availability depend on TradingView/exchange permissions.</span>
+        <div class="tv-toolbar"><span class="tv-note">Use the chart toolbar to change instrument and timeframe. Quotes depend on TradingView/exchange permissions.</span></div>
+        <div id="tradingview_chart" class="tv-chart">
+          <div class="tradingview-widget-container" style="height:100%;width:100%">
+            <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+            {
+              "autosize": true,
+              "symbol": "NSE:NIFTY",
+              "interval": "D",
+              "timezone": "Asia/Kolkata",
+              "theme": "dark",
+              "style": "1",
+              "locale": "en",
+              "allow_symbol_change": true,
+              "calendar": false,
+              "hide_top_toolbar": false,
+              "hide_legend": false,
+              "hide_side_toolbar": true,
+              "save_image": false,
+              "support_host": "https://www.tradingview.com"
+            }
+            </script>
+          </div>
         </div>
-        <div id="tradingview_chart" class="tv-chart"></div>
         <p class="tv-disclaimer">TradingView data is displayed inside its chart widget only. It is not extracted or used by the advisor, risk engine, or trade recommendations. Widget data may be delayed.</p>
       </section>
       <section class="section-head"><div><div class="eyebrow">02 / DEMO MARKET PULSE</div><h2>Underlying indices</h2></div><span class="muted" id="updated">—</span></section>
