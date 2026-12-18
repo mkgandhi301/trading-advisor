@@ -1,64 +1,46 @@
-# Indian Options Trading Advisor — TradingView Edition (V1)
+# Indian Options Trading Advisor — Upstox data / Groww broker
 
-A recommendation-only swing-trading research prototype for NIFTY and BANKNIFTY options. This edition embeds TradingView's official Advanced Chart widget and does not require a Groww or Zerodha API token.
+Personal-use research dashboard for NIFTY and BANKNIFTY options. Upstox supplies market data; Groww remains the intended broker for manual execution. The app does not place orders.
 
-## What works now
+## Data source and permissions
 
-- TradingView Advanced Chart embedded in the dashboard. Choose NIFTY 50 or NIFTY BANK and switch chart timeframes.
-- EMA, RSI and MACD are enabled as chart studies where supported by the selected TradingView symbol/widget.
-- Existing market cards and advisor signals run on synthetic demo candles only. They are labelled as demo and are not live quotes or trade recommendations.
-- Paper risk calculator uses ₹50,000 capital and a 2% / ₹1,000 planned-risk ceiling.
-- No broker connection, order placement, or automatic execution.
+Upstox standard APIs currently provide market-data endpoints without a separate paid Plus plan. An Upstox account and an OAuth access token are required. Access tokens are generated through the Upstox OAuth flow and are short-lived/daily. See https://upstox.com/trading-api/ and https://upstox.com/developer/api-documentation/authentication/.
 
-## Critical TradingView data limitation
+**Important usage restriction:** Upstox permits use of its market data for your own private analysis and paper trading. It does not permit redistributing or displaying that data to other users. Keep this deployment private and protected with the required HTTP Basic Auth credentials. Do not share the URL or credentials.
 
-TradingView's public widgets are for displaying TradingView-provided market data. TradingView states that widget data may be delayed, that widgets do not provide an API for exporting/downloading market data or indicator values, and that upgraded TradingView profile plans do not make embedded widget data real-time. See: https://www.tradingview.com/widget-docs/faq/data/
+## Render setup
 
-TradingView's terms also restrict using its market data for non-display purposes such as algorithmic decision-making, risk-management programs, or automated processing, and prohibit scraping/automated extraction. See: https://www.tradingview.com/policies/
+In Render → trading-advisor-v1 → Environment, set:
+- `UPSTOX_ACCESS_TOKEN`: daily Upstox OAuth access token.
+- `ADVISOR_USERNAME`: private dashboard username.
+- `ADVISOR_PASSWORD`: long unique password.
 
-Therefore, this application intentionally does **not** read, scrape, export, or calculate signals from the embedded TradingView chart. The chart is a human-viewing panel only. The advisor's sample signals remain synthetic. To generate real market recommendations, connect a separately licensed data source that permits programmatic analysis (for example, an eligible broker/data-provider API), or use a source whose terms explicitly permit that use. Do not treat chart visuals or synthetic demo signals as a basis for live trades.
+Remove old `GROWW_ACCESS_TOKEN`; it is no longer used for market data. Save and redeploy. The browser will request the dashboard username/password using HTTP Basic Authentication.
 
-## Run locally
+## Upstox app setup
 
-Requirements: Node.js 18+ and npm.
+1. Create/sign in to an Upstox account.
+2. Open https://account.upstox.com/developer/apps and create an API app.
+3. Set a redirect URL that you control and complete the Upstox OAuth authorization-code flow.
+4. Exchange the one-time authorization code for an access token on a secure backend; never expose the client secret in frontend code or GitHub.
+5. Put the access token in Render as `UPSTOX_ACCESS_TOKEN`. Refresh it using Upstox's documented daily authentication process.
 
-1. Extract the project ZIP.
-2. Run `npm install`.
-3. Run `npm start`.
-4. Open http://localhost:3000.
+Official docs:
+- Auth: https://upstox.com/developer/api-documentation/authentication/
+- Rate limits: https://upstox.com/developer/api-documentation/rate-limiting/
+- Historical candles V3: https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/
+- Option contracts: https://upstox.com/developer/api-documentation/get-option-contracts/
+- Option chain: https://upstox.com/developer/api-documentation/get-pc-option-chain/
+- Usage policy: https://upstox.com/developer/api-documentation/api-usage-policy/
 
-No `.env` credentials are needed for this TradingView chart edition. An internet connection is required for the embedded widget.
+## Signal engine
 
-## Risk configuration
+- Intraday uses 15-minute index candles; swing uses daily candles.
+- Indicators: EMA20/50, RSI14, MACD, ATR14, volume and 20-candle breakout/breakdown.
+- Combined mode requires intraday and swing directions to agree.
+- Option selection uses nearest expiry, delta band, volume, open interest, bid/ask availability and strike proximity.
+- WAIT is returned for insufficient/stale candles, closed markets, unconfirmed direction or no qualifying option.
+- ₹50,000 paper capital; risk ceiling 2% = ₹1,000.
+- No synthetic sample data is used in live BUY/SELL signals. Legacy demo signal endpoint is disabled.
 
-Paper capital: INR 50,000. Planned risk ceiling: 2% = INR 1,000. This is a ceiling, not a target. The calculator estimates one-lot premium risk plus entered costs; actual option risk can be materially affected by gaps, liquidity, slippage, volatility and theta.
-
-## Architecture
-
-- `frontend/`: dashboard, TradingView embed, paper risk calculator.
-- `backend/routes/`: local API endpoints.
-- `backend/services/indicators.js`: indicator calculations for the synthetic demo engine.
-- `backend/services/advisor.js`: transparent sample scoring logic.
-- `backend/services/risk.js`: position-risk calculation.
-- `backend/services/demo.js`: synthetic sample data.
-
-## Important
-
-This is an educational software prototype, not investment advice. It does not establish profitability. Paper-test any independently sourced strategy with realistic costs before considering real capital.
-
-
-## Live signal engine (Groww)
-
-The live advisor requests Groww historical candles, live quotes, expiries and option chains. It never reads TradingView widget contents and never places orders.
-
-### Enable live data
-
-1. Activate a Groww Trading API subscription that includes Live Data and Historical Data. Confirm current pricing and entitlements in your Groww account before purchasing.
-2. Generate a Groww access token from Profile → Settings → Trading APIs. Groww documents that access tokens expire daily at 6:00 AM.
-3. In Render → trading-advisor-v1 → Environment, add `GROWW_ACCESS_TOKEN` with the token value. Never commit the token to GitHub or share it in chat.
-4. Restart/redeploy the service and check `/api/advisor/status`.
-5. Request `/api/advisor/live?underlying=NIFTY&style=both` or select BANKNIFTY.
-
-The engine evaluates 15-minute intraday and daily swing candles using EMA20/50, RSI, MACD, ATR, volume and 20-candle breakout checks. It returns WAIT when data is stale, the market is closed, candles are insufficient, or no option passes delta/volume/open-interest filters. Verify option lot size, bid/ask spread, liquidity, charges and slippage before considering a position. No orders are placed.
-
-Groww docs: https://groww.in/trade-api/docs/curl/live-data and https://groww.in/trade-api/docs/curl/backtesting.
+Signals are research outputs, not guarantees or personalised financial advice. Confirm spread, lot size, liquidity, costs and slippage. Do not place a trade solely because a signal appears.
