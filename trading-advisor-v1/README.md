@@ -45,3 +45,20 @@ Paper capital: INR 50,000. Planned risk ceiling: 2% = INR 1,000. This is a ceili
 ## Important
 
 This is an educational software prototype, not investment advice. It does not establish profitability. Paper-test any independently sourced strategy with realistic costs before considering real capital.
+
+
+## Live signal engine (Groww)
+
+The live advisor requests Groww historical candles, live quotes, expiries and option chains. It never reads TradingView widget contents and never places orders.
+
+### Enable live data
+
+1. Activate a Groww Trading API subscription that includes Live Data and Historical Data. Confirm current pricing and entitlements in your Groww account before purchasing.
+2. Generate a Groww access token from Profile → Settings → Trading APIs. Groww documents that access tokens expire daily at 6:00 AM.
+3. In Render → trading-advisor-v1 → Environment, add `GROWW_ACCESS_TOKEN` with the token value. Never commit the token to GitHub or share it in chat.
+4. Restart/redeploy the service and check `/api/advisor/status`.
+5. Request `/api/advisor/live?underlying=NIFTY&style=both` or select BANKNIFTY.
+
+The engine evaluates 15-minute intraday and daily swing candles using EMA20/50, RSI, MACD, ATR, volume and 20-candle breakout checks. It returns WAIT when data is stale, the market is closed, candles are insufficient, or no option passes delta/volume/open-interest filters. Verify option lot size, bid/ask spread, liquidity, charges and slippage before considering a position. No orders are placed.
+
+Groww docs: https://groww.in/trade-api/docs/curl/live-data and https://groww.in/trade-api/docs/curl/backtesting.
