@@ -13,3 +13,18 @@
 .tv-launch-panel p{max-width:520px;margin:0;color:var(--muted);font-size:13px}
 .tv-launch-panel small{max-width:560px;color:var(--muted);font-size:10px}
 @media(max-width:700px){.tv-open-button{margin-left:0;width:100%}.tv-launch-panel{min-height:300px;padding:20px}.tv-toolbar select{flex:1}}
+
+.advisor-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.advisor-controls label{display:grid;gap:5px;color:var(--muted);font-size:11px}
+.advisor-controls select{background:#09111d;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--text);min-width:130px}
+.advisor-controls button{background:#24466f}
+.live-advisor{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:24px}
+.live-advisor-meta{color:var(--muted);font-size:11px;margin-bottom:12px}
+.live-signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.live-signal-card,.contract-card{background:#0b1421;border:1px solid var(--line);border-radius:10px;padding:14px}
+.live-action{font-size:22px;font-weight:800;margin:10px 0}
+.live-signal-card p{font-size:12px;color:var(--muted)}
+.live-signal-card ul{padding-left:18px;color:var(--muted);font-size:12px}
+.live-advisor-error{border:1px solid #66532b;background:#292316;color:#f4d89b;border-radius:9px;padding:14px;font-size:12px}
+.live-advisor-error p{margin:6px 0}
+@media(max-width:700px){.live-signal-grid{grid-template-columns:1fr}.advisor-controls label,.advisor-controls select,.advisor-controls button{width:100%}}
