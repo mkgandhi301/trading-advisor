@@ -7,23 +7,8 @@ function sparkline(candles) {
   return `<svg class="chart" viewBox="0 0 300 78" preserveAspectRatio="none"><polyline points="${points}"/></svg>`;
 }
 function mountTradingViewChart() {
-  const host = $("tradingview_chart");
-  if (!host) return;
-
-  // TradingView's current Advanced Real-Time Chart Web Component.
-  // The widget updates in place when its symbol/timeframe attributes change.
-  let chart = host.querySelector("tv-advanced-chart");
-  if (!chart) {
-    chart = document.createElement("tv-advanced-chart");
-    chart.setAttribute("theme", "dark");
-    chart.setAttribute("timezone", "Asia/Kolkata");
-    chart.setAttribute("locale", "en");
-    chart.setAttribute("autosize", "");
-    host.replaceChildren(chart);
-  }
-
-  chart.setAttribute("symbol", $("tvSymbol").value);
-  chart.setAttribute("interval", $("tvInterval").value);
+  // The chart is embedded statically in index.html. TradingView warns that
+  // dynamically injecting its embed script can prevent initialization.
 }
 
 function renderMarkets(data) {
@@ -61,9 +46,6 @@ async function load() {
   }
 }
 $("refresh").addEventListener("click",load);
-$("tvSymbol").addEventListener("change",mountTradingViewChart);
-$("tvInterval").addEventListener("change",mountTradingViewChart);
-mountTradingViewChart();
 $("calculate").addEventListener("click",async()=>{
   const payload={capital:50000,riskPct:2,entryPremium:Number($("entry").value),stopPremium:Number($("stop").value),lotSize:Number($("lot").value),lots:1,estimatedCosts:Number($("costs").value)};
   const r=await fetch("/api/risk/calculate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
