@@ -10,46 +10,19 @@ function mountTradingViewChart() {
   const host = $("tradingview_chart");
   if (!host) return;
 
-  // Follow TradingView's official Advanced Chart embed structure:
-  // outer container + widget mount node + external embed script.
-  const container = document.createElement("div");
-  container.className = "tradingview-widget-container";
-  container.style.height = "100%";
-  container.style.width = "100%";
+  // TradingView's current Advanced Real-Time Chart Web Component.
+  // The widget updates in place when its symbol/timeframe attributes change.
+  let chart = host.querySelector("tv-advanced-chart");
+  if (!chart) {
+    chart = document.createElement("tv-advanced-chart");
+    chart.setAttribute("theme", "dark");
+    chart.setAttribute("timezone", "Asia/Kolkata");
+    chart.setAttribute("autosize", "");
+    host.replaceChildren(chart);
+  }
 
-  const widget = document.createElement("div");
-  widget.className = "tradingview-widget-container__widget";
-  widget.style.height = "calc(100% - 32px)";
-  widget.style.width = "100%";
-  container.appendChild(widget);
-
-  const config = {
-    autosize: true,
-    symbol: $("tvSymbol").value,
-    interval: $("tvInterval").value,
-    timezone: "Asia/Kolkata",
-    theme: "dark",
-    style: "1",
-    locale: "en",
-    enable_publishing: false,
-    allow_symbol_change: true,
-    hide_top_toolbar: false,
-    hide_legend: false,
-    hide_side_toolbar: true,
-    save_image: false,
-    calendar: false,
-    support_host: "https://www.tradingview.com",
-    studies: ["STD;EMA", "STD;RSI", "STD;MACD"]
-  };
-
-  const script = document.createElement("script");
-  script.type = "text/javascript";
-  script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
-  script.async = true;
-  script.textContent = JSON.stringify(config);
-
-  container.appendChild(script);
-  host.replaceChildren(container);
+  chart.setAttribute("symbol", $("tvSymbol").value);
+  chart.setAttribute("interval", $("tvInterval").value);
 }
 
 function renderMarkets(data) {
