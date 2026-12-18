@@ -17,6 +17,7 @@ function mountTradingViewChart() {
     chart = document.createElement("tv-advanced-chart");
     chart.setAttribute("theme", "dark");
     chart.setAttribute("timezone", "Asia/Kolkata");
+    chart.setAttribute("locale", "en");
     chart.setAttribute("autosize", "");
     host.replaceChildren(chart);
   }
