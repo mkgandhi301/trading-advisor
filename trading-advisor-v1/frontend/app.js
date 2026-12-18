@@ -61,7 +61,7 @@ function renderLiveAdvisor(data) {
   const disclaimer=document.createElement("p");disclaimer.className="muted";disclaimer.textContent=data.disclaimer||"";host.appendChild(disclaimer);
 }
 async function runLiveAdvisor(){
-  const host=$("liveAdvisor");host.textContent="Fetching Groww candles, live quote and option chain…";
+  const host=$("liveAdvisor");host.textContent="Fetching Upstox candles, live quote and option chain…";
   const q=new URLSearchParams({underlying:$("advisorUnderlying").value,style:$("advisorStyle").value});
   try{
     const response=await fetch("/api/advisor/live?"+q);const data=await response.json();
@@ -71,23 +71,20 @@ async function runLiveAdvisor(){
     const box=document.createElement("div");box.className="live-advisor-error";
     const title=document.createElement("b");title.textContent="Live signals are not enabled";
     const msg=document.createElement("p");msg.textContent=error.message;
-    const help=document.createElement("p");help.textContent="Add GROWW_ACCESS_TOKEN in Render Environment. Never paste your token into GitHub or chat.";
+    const help=document.createElement("p");help.textContent="Add UPSTOX_ACCESS_TOKEN in Render Environment. Never paste your token into GitHub or chat.";
     box.append(title,msg,help);host.replaceChildren(box);
   }
 }
 
 async function load() {
-  $("connection").textContent = "Checking…";
+  $("connection").textContent="Checking Upstox…";
   try {
-    const [m,s] = await Promise.all([fetch("/api/market/overview"),fetch("/api/advisor/signals")]);
-    if (!m.ok || !s.ok) throw new Error("API unavailable");
-    const market = await m.json(), signals = await s.json();
-    renderMarkets(market); renderSignals(signals);
-    $("connection").textContent = "TradingView link · demo calculations";
-    $("dataNotice").textContent = "TradingView chart is display-only. The market cards and sample signals use synthetic demo data and must not be used for trading.";
-  } catch (e) {
-    $("connection").textContent = "Data unavailable";
-    $("dataNotice").textContent = "Could not load market data. Check that the Node server is running.";
+    const response=await fetch("/api/advisor/status"),status=await response.json();
+    $("connection").textContent=status.configured?"Upstox token detected · Groww broker":"Upstox token required";
+    $("dataNotice").textContent=status.configured?"Upstox data connection configured. Run an analysis to verify API permissions and live data.":"Add UPSTOX_ACCESS_TOKEN in Render Environment. No synthetic values are used as live signals.";
+  } catch(e) {
+    $("connection").textContent="Connection status unavailable";
+    $("dataNotice").textContent="Unable to check the Upstox connection.";
   }
 }
 $("refresh").addEventListener("click",load);
