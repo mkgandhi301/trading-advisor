@@ -31,5 +31,7 @@ export async function getUpstoxOptionChain(underlying){
  const expiry=[...new Set((contractData||[]).map(x=>x.expiry).filter(x=>x>=today))].sort()[0];
  if(!expiry)throw new Error("Upstox returned no upcoming option expiry for "+underlying+".");
  const chain=await request("/v2/option/chain?"+new URLSearchParams({instrument_key:key,expiry_date:expiry}));
- return {expiry,contracts:chain||[]};
+ const lots=new Map((contractData||[]).filter(x=>x.expiry===expiry).map(x=>[x.instrument_key,Number(x.lot_size||x.minimum_lot||0)]));
+ const contracts=(chain||[]).map(row=>({...row,call_options:row.call_options?{...row.call_options,lot_size:lots.get(row.call_options.instrument_key)||0}:row.call_options,put_options:row.put_options?{...row.put_options,lot_size:lots.get(row.put_options.instrument_key)||0}:row.put_options}));
+ return {expiry,contracts};
 }
