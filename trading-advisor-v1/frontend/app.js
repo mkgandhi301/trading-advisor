@@ -6,9 +6,17 @@ function sparkline(candles) {
   const points = values.map((v,i) => `${(i/(values.length-1))*300},${68-((v-min)/(max-min||1))*60}`).join(" ");
   return `<svg class="chart" viewBox="0 0 300 78" preserveAspectRatio="none"><polyline points="${points}"/></svg>`;
 }
-function mountTradingViewChart() {
-  // The chart is embedded statically in index.html. TradingView warns that
-  // dynamically injecting its embed script can prevent initialization.
+function updateTradingViewLinks() {
+  const symbol = $("tvSymbol").value;
+  const interval = $("tvInterval").value;
+  const url = new URL("https://www.tradingview.com/chart/");
+  url.searchParams.set("symbol", symbol);
+  url.searchParams.set("interval", interval);
+  const link = url.toString();
+  $("openTradingView").href = link;
+  $("openTradingViewSecondary").href = link;
+  $("openTradingViewSecondary").textContent =
+    `Launch ${symbol === "NSE:BANKNIFTY" ? "NIFTY BANK" : "NIFTY 50"} chart ↗`;
 }
 
 function renderMarkets(data) {
@@ -38,7 +46,7 @@ async function load() {
     if (!m.ok || !s.ok) throw new Error("API unavailable");
     const market = await m.json(), signals = await s.json();
     renderMarkets(market); renderSignals(signals);
-    $("connection").textContent = "TradingView chart · demo calculations";
+    $("connection").textContent = "TradingView link · demo calculations";
     $("dataNotice").textContent = "TradingView chart is display-only. The market cards and sample signals use synthetic demo data and must not be used for trading.";
   } catch (e) {
     $("connection").textContent = "Data unavailable";
@@ -46,6 +54,9 @@ async function load() {
   }
 }
 $("refresh").addEventListener("click",load);
+$("tvSymbol").addEventListener("change",updateTradingViewLinks);
+$("tvInterval").addEventListener("change",updateTradingViewLinks);
+updateTradingViewLinks();
 $("calculate").addEventListener("click",async()=>{
   const payload={capital:50000,riskPct:2,entryPremium:Number($("entry").value),stopPremium:Number($("stop").value),lotSize:Number($("lot").value),lots:1,estimatedCosts:Number($("costs").value)};
   const r=await fetch("/api/risk/calculate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
