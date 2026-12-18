@@ -39,6 +39,43 @@ function renderSignals(data) {
       <p class="muted">${s.disclaimer || "No option contract selected."}</p>
     </article>`).join("");
 }
+
+function renderLiveAdvisor(data) {
+  const host=$("liveAdvisor");
+  const rows=(data.signals||[]).map(s=>{
+    const card=document.createElement("article"); card.className="live-signal-card";
+    const action=document.createElement("div"); action.className="live-action "+(s.action==="CALL"?"positive":s.action==="PUT"?"negative":""); action.textContent=s.action==="CALL"?"BUY CALL SETUP":s.action==="PUT"?"BUY PUT SETUP":"WAIT";
+    const title=document.createElement("b"); title.textContent=s.label.toUpperCase();
+    const score=document.createElement("p"); score.textContent="Setup score: "+(s.score||0)+"/100 — not win probability";
+    const why=document.createElement("ul"); (s.reasons||[]).forEach(x=>{const li=document.createElement("li");li.textContent=x;why.appendChild(li);});
+    card.append(title,action,score,why);
+    if(s.analysis){const detail=document.createElement("p");detail.textContent="Spot "+money(s.analysis.last)+" · RSI "+Number(s.analysis.rsi14).toFixed(1)+" · ATR "+money(s.analysis.atr14);card.appendChild(detail);}
+    if(s.entry){const levels=document.createElement("p");levels.textContent="Underlying reference "+money(s.entry)+" · invalidation "+money(s.stop)+" · 2R reference "+money(s.target);card.appendChild(levels);}
+    return card;
+  });
+  host.replaceChildren();
+  const meta=document.createElement("div");meta.className="live-advisor-meta";meta.textContent=data.underlying+" · "+data.mode+" · "+data.status;host.appendChild(meta);
+  const grid=document.createElement("div");grid.className="live-signal-grid";rows.forEach(x=>grid.appendChild(x));host.appendChild(grid);
+  const note=document.createElement("p");note.className="muted";note.textContent=data.optionContract?("Option candidate: "+data.optionContract.tradingSymbol+" · LTP "+money(data.optionContract.ltp)+" · Delta "+Number(data.optionContract.delta).toFixed(2)+" · Volume "+data.optionContract.volume+" · OI "+data.optionContract.oi):data.optionContractNote;
+  host.appendChild(note);
+  const disclaimer=document.createElement("p");disclaimer.className="muted";disclaimer.textContent=data.disclaimer||"";host.appendChild(disclaimer);
+}
+async function runLiveAdvisor(){
+  const host=$("liveAdvisor");host.textContent="Fetching Groww candles, live quote and option chain…";
+  const q=new URLSearchParams({underlying:$("advisorUnderlying").value,style:$("advisorStyle").value});
+  try{
+    const response=await fetch("/api/advisor/live?"+q);const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Live advisor unavailable");
+    renderLiveAdvisor(data);
+  }catch(error){
+    const box=document.createElement("div");box.className="live-advisor-error";
+    const title=document.createElement("b");title.textContent="Live signals are not enabled";
+    const msg=document.createElement("p");msg.textContent=error.message;
+    const help=document.createElement("p");help.textContent="Add GROWW_ACCESS_TOKEN in Render Environment. Never paste your token into GitHub or chat.";
+    box.append(title,msg,help);host.replaceChildren(box);
+  }
+}
+
 async function load() {
   $("connection").textContent = "Checking…";
   try {
@@ -54,6 +91,8 @@ async function load() {
   }
 }
 $("refresh").addEventListener("click",load);
+$("runAdvisor").addEventListener("click",runLiveAdvisor);
+runLiveAdvisor();
 $("tvSymbol").addEventListener("change",updateTradingViewLinks);
 $("tvInterval").addEventListener("change",updateTradingViewLinks);
 updateTradingViewLinks();
